@@ -1,0 +1,33 @@
+package frc.robot.SwerveDrive.Gyro;
+
+import org.littletonrobotics.junction.Logger;
+import com.ctre.phoenix6.configs.Pigeon2Configuration;
+import com.ctre.phoenix6.hardware.Pigeon2;
+
+import edu.wpi.first.math.geometry.Rotation2d;
+import frc.robot.SwerveDrive.SwerveDriveConstants;
+
+public class GyroIOPigeon2 implements GyroIO{
+
+    private Pigeon2 gyro;
+
+    public GyroIOPigeon2() {
+        configGyro();
+    }
+
+    private void configGyro() {
+        this.gyro = new Pigeon2(SwerveDriveConstants.kGyroCANID, SwerveDriveConstants.kCANLoopName);
+        this.gyro.getConfigurator().apply(new Pigeon2Configuration());
+        this.gyro.reset();
+    } 
+
+    @Override
+    public void updateInputs(GyroIOInputs inputs, double rotationRate) {
+        inputs.yawVelocityDegreesPerSecond = this.gyro.getAngularVelocityZWorld().getValueAsDouble();
+    }
+
+    @Override
+    public void resetAngle(Rotation2d newZero) {
+        this.gyro.setYaw(newZero.getDegrees());
+    }
+}
